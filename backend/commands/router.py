@@ -26,7 +26,7 @@ class CommandRouter:
         ("switch", "off"): Intent.LIGHTS_OFF,
     }
 
-    def __init__(self, wake_word: str = "hey jarvis") -> None:
+    def __init__(self, wake_word: str = "hey freddie") -> None:
         self._wake_words = tuple(self.normalize(wake_word).split())
 
     @staticmethod

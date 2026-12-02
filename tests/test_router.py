@@ -10,7 +10,7 @@ class CommandRouterTests(unittest.TestCase):
     def test_supported_variations(self) -> None:
         examples = {
             "turn on the lights": Intent.LIGHTS_ON,
-            "Hey Jarvis, turn on the lights.": Intent.LIGHTS_ON,
+            "Hey Freddie, turn on the lights.": Intent.LIGHTS_ON,
             "Lights on!": Intent.LIGHTS_ON,
             "please switch on both bedroom lights": Intent.LIGHTS_ON,
             "turn off the lights": Intent.LIGHTS_OFF,

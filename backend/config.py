@@ -10,7 +10,7 @@ import os
 @dataclass(frozen=True)
 class Settings:
     device_backend: str = "simulated"
-    wake_word: str = "hey jarvis"
+    wake_word: str = "hey freddie"
     listen_timeout_seconds: float = 8.0
     log_level: str = "INFO"
     wiz_bulb_ips: tuple[str, ...] = ()
@@ -38,7 +38,7 @@ class Settings:
             raise ValueError("At least one WIZ_BULB_*_IP is required for the WiZ backend")
         return cls(
             device_backend=backend,
-            wake_word=os.getenv("SMART_ROOM_WAKE_WORD", "hey jarvis").strip().lower(),
+            wake_word=os.getenv("SMART_ROOM_WAKE_WORD", "hey freddie").strip().lower(),
             listen_timeout_seconds=float(
                 os.getenv("SMART_ROOM_LISTEN_TIMEOUT_SECONDS", "8")
             ),

@@ -20,19 +20,42 @@ class AssistantCore:
 
         try:
             self.states.transition(AssistantState.PROCESSING)
-            intent = self.router.route(text)
-            if intent is Intent.UNKNOWN:
-                self.states.transition(AssistantState.RESPONDING)
-                response = "I didn't understand that command."
-            else:
-                self.states.transition(AssistantState.EXECUTING)
-                result = await self.lights.set_power(intent is Intent.LIGHTS_ON)
-                self.states.transition(AssistantState.RESPONDING)
-                response = for_group_result(result)
-            self.states.transition(AssistantState.IDLE)
-            return response
+            return await self._handle_processing(text)
         except Exception:
-            self.states.fail()
-            self.states.transition(AssistantState.IDLE)
-            return "The request failed safely."
+            return self._fail_safely()
 
+    def begin_voice_command(self) -> None:
+        """Advance through wake/listen states before microphone capture."""
+        self.states.transition(AssistantState.WAKE_WORD_DETECTED)
+        self.states.transition(AssistantState.LISTENING)
+
+    async def handle_voice_text(self, text: str) -> str:
+        """Handle locally transcribed text from an active voice command."""
+        try:
+            self.states.transition(AssistantState.TRANSCRIBING)
+            self.states.transition(AssistantState.PROCESSING)
+            return await self._handle_processing(text)
+        except Exception:
+            return self._fail_safely()
+
+    def cancel_voice_command(self) -> None:
+        if self.states.state is AssistantState.LISTENING:
+            self.states.transition(AssistantState.IDLE)
+
+    async def _handle_processing(self, text: str) -> str:
+        intent = self.router.route(text)
+        if intent is Intent.UNKNOWN:
+            self.states.transition(AssistantState.RESPONDING)
+            response = "I didn't understand that command."
+        else:
+            self.states.transition(AssistantState.EXECUTING)
+            result = await self.lights.set_power(intent is Intent.LIGHTS_ON)
+            self.states.transition(AssistantState.RESPONDING)
+            response = for_group_result(result)
+        self.states.transition(AssistantState.IDLE)
+        return response
+
+    def _fail_safely(self) -> str:
+        self.states.fail()
+        self.states.transition(AssistantState.IDLE)
+        return "The request failed safely."

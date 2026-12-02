@@ -30,7 +30,20 @@ class AssistantCoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response, "1 of 2 lights turned off; 1 could not be verified.")
         self.assertIs(assistant.states.state, AssistantState.IDLE)
 
+    async def test_voice_path_uses_explicit_states(self) -> None:
+        assistant = self.make_assistant()
+        assistant.begin_voice_command()
+        self.assertIs(assistant.states.state, AssistantState.LISTENING)
+        response = await assistant.handle_voice_text("turn off the lights")
+        self.assertEqual(response, "Both lights are off.")
+        self.assertIs(assistant.states.state, AssistantState.IDLE)
+
+    async def test_voice_timeout_returns_to_idle_without_action(self) -> None:
+        assistant = self.make_assistant()
+        assistant.begin_voice_command()
+        assistant.cancel_voice_command()
+        self.assertIs(assistant.states.state, AssistantState.IDLE)
+
 
 if __name__ == "__main__":
     unittest.main()
-

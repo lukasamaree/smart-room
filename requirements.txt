@@ -1,3 +1,7 @@
 pywizlight==0.6.7
 sounddevice==0.5.6
-
+faster-whisper==1.2.1
+sherpa-onnx==2.0.3
+sentencepiece==0.2.3
+pypinyin==0.55.0
+numpy==2.5.5

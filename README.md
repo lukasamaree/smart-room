@@ -4,7 +4,7 @@ This directory contains an isolated, local-first smart-room project. It does not
 
 ## Current status
 
-Milestone 1 is implemented as a safe foundation, and the unvalidated Milestone 2 adapter is present:
+The local voice-to-light path is implemented on macOS:
 
 - deterministic routing for lighting power commands;
 - explicit device and group-result interfaces;
@@ -13,8 +13,31 @@ Milestone 1 is implemented as a safe foundation, and the unvalidated Milestone 2
 - standard-library automated tests;
 - configuration and hardware/setup documentation.
 - local WiZ discovery plus a real WiZ adapter with bounded retries, timeouts, and read-back verification.
+- local `Hey Freddie` wake-word detection with Sherpa-ONNX;
+- local in-memory English transcription with faster-whisper `tiny.en`;
+- macOS on-device spoken responses and a short, silence-bounded command window.
 
-Both physical WiZ bulbs have passed signed local group-control tests with per-device state verification. The MacBook microphone has passed a privacy-safe 16 kHz mono capture test. No firmware, speech models, wake-word models, or audio output are active yet. The simulator remains the committed default; secrets and physical addresses stay only in the ignored local `.env`.
+Both physical WiZ bulbs have passed signed local group-control tests with per-device state verification. The MacBook microphone has passed a privacy-safe 16 kHz mono capture test. Model files, raw audio, secrets, and physical addresses are not committed. The simulator remains the committed default.
+
+## Run the voice assistant
+
+Install the pinned dependencies and approved local models once:
+
+```bash
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m scripts.setup_speech_models
+```
+
+Set the Mac microphone input volume high enough to hear normal speech (the initial live test found 44%). Then load the private WiZ configuration and start Freddie:
+
+```bash
+set -a
+source .env
+set +a
+.venv/bin/python -u -m scripts.run_voice_assistant
+```
+
+Say `Hey Freddie`, wait for `Yes?`, then say `turn on the lights` or `turn off the lights`. Press `Ctrl+C` to stop. Audio is processed in memory and discarded. An unclear or unsupported transcript performs no physical action.
 
 ## Try the safe text prototype
 
