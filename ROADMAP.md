@@ -10,9 +10,9 @@ Complete and validate milestones in order.
 
 - The `pywizlight` adapter, discovery script, state read-back, retries/timeouts, and partial failure tests are implemented. Both physical bulbs passed verified group off/on control on December 1, 2026.
 
-## 3. Computer-microphone voice pipeline
+## 3. Computer-microphone voice pipeline — in progress
 
-- Add an existing supported wake-word model, VAD, local STT, half-duplex local TTS, and latency measurements. Test independently of ESP32 hardware.
+- MacBook microphone capture at 16 kHz mono is validated. Next: local wake-word model, VAD, local STT, half-duplex local TTS, and latency measurements.
 
 ## 4. ESP32 I2S microphone
 

@@ -14,7 +14,7 @@ Milestone 1 is implemented as a safe foundation, and the unvalidated Milestone 2
 - configuration and hardware/setup documentation.
 - local WiZ discovery plus a real WiZ adapter with bounded retries, timeouts, and read-back verification.
 
-Both physical WiZ bulbs have now passed a local group-control test with per-device state verification. No microphones, firmware, speech models, wake-word models, or audio output are active yet. The simulator remains the committed default; physical addresses stay only in the ignored local `.env`.
+Both physical WiZ bulbs have passed signed local group-control tests with per-device state verification. The MacBook microphone has passed a privacy-safe 16 kHz mono capture test. No firmware, speech models, wake-word models, or audio output are active yet. The simulator remains the committed default; secrets and physical addresses stay only in the ignored local `.env`.
 
 ## Try the safe text prototype
 
@@ -32,6 +32,15 @@ Try `lights on`, `switch off the lights`, or an unsupported phrase. Type `quit` 
 ```bash
 cd smart-room
 .venv/bin/python -m unittest discover -s tests -v
+```
+
+## Test the MacBook microphone
+
+This displays signal levels and discards every audio block without writing a recording:
+
+```bash
+.venv/bin/python -u -m scripts.test_microphone \
+  --device "MacBook Pro Microphone" --seconds 6
 ```
 
 ## Physical WiZ validation

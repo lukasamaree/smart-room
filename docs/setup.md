@@ -9,6 +9,7 @@
 - PlatformIO Core 6.2.0 (installed through `pipx`)
 - pytest: not installed
 - pywizlight 0.6.7
+- sounddevice 0.5.6 with Homebrew PortAudio 19.7.0
 
 The backend passes under Python 3.12. The real WiZ adapter uses the pinned dependency in `requirements.txt`; the simulator and foundation otherwise use the standard library. Future audio dependencies still require compatibility checks before installation. No speech models have been installed.
 
@@ -38,3 +39,14 @@ An initial discovery attempt returned no lights. After the bulbs were connected 
 The installed bulb firmware rejected unsigned writes in verified-only mode. A signing key was obtained from **Settings > Integrations > Local integrations**, stored only as `WIZ_UDP_SIGNING_KEY` in the ignored `.env`, and passed to `pywizlight`. Both bulbs then passed a signed off/on test with **Settings > Security > Local communication** set to **Only verified controls**.
 
 Treat the signing key like a password: never print it, commit it, or include it in diagnostics. Generate a new local-integration export if compromise is suspected.
+
+## MacBook microphone
+
+macOS microphone permission must be enabled for Codex under **System Settings > Privacy & Security > Microphone**. Test capture without saving audio:
+
+```bash
+.venv/bin/python -u -m scripts.test_microphone \
+  --device "MacBook Pro Microphone" --seconds 6
+```
+
+The December 2, 2026 test captured 16 kHz mono signed 16-bit PCM for six seconds, detected speech without clipping, and reported zero overflows. No audio was written to disk.
