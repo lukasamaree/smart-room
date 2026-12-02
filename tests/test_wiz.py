@@ -1,6 +1,8 @@
 import asyncio
+from unittest.mock import patch
 import unittest
 
+from backend.config import Settings
 from backend.devices import DeviceError
 from backend.devices.wiz import WizLightDevice
 
@@ -55,6 +57,25 @@ class WizLightDeviceTests(unittest.IsolatedAsyncioTestCase):
         )
         with self.assertRaises(DeviceError):
             await light.set_power(True)
+
+
+class WizSigningConfigurationTests(unittest.TestCase):
+    def test_valid_signing_key_is_loaded(self) -> None:
+        with patch.dict(
+            "os.environ",
+            {"WIZ_UDP_SIGNING_KEY": "0123456789abcdef0123456789abcdef"},
+            clear=True,
+        ):
+            settings = Settings.from_env()
+        self.assertEqual(
+            settings.wiz_udp_signing_key,
+            "0123456789abcdef0123456789abcdef",
+        )
+
+    def test_invalid_signing_key_is_rejected(self) -> None:
+        with patch.dict("os.environ", {"WIZ_UDP_SIGNING_KEY": "not-a-key"}, clear=True):
+            with self.assertRaises(ValueError):
+                Settings.from_env()
 
 
 if __name__ == "__main__":

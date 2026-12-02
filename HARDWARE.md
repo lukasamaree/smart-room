@@ -33,4 +33,4 @@ No additional hardware is proven necessary yet. A separate speaker is not needed
 
 ## WiZ validation
 
-Both bulbs were discovered and passed verified group off/on control on December 1, 2026. Local communication is currently set to **All controls**, which permits unsigned commands from devices on the home LAN. Prefer **Only verified controls** later if the WiZ app exposes the local-integration security-key export.
+Both bulbs were discovered and passed verified group off/on control on December 1, 2026. On December 2, the local-integration signing key was configured and both bulbs passed another signed off/on test with local communication set to **Only verified controls**. The secret key and device addresses are excluded from Git.

@@ -17,7 +17,11 @@ async def run() -> None:
     logging.basicConfig(level=settings.log_level)
     if settings.device_backend == "wiz":
         devices = [
-            WizLightDevice(f"bedroom-{index}", ip)
+            WizLightDevice(
+                f"bedroom-{index}",
+                ip,
+                signing_key=settings.wiz_udp_signing_key,
+            )
             for index, ip in enumerate(settings.wiz_bulb_ips, start=1)
         ]
     else:

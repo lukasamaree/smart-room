@@ -14,6 +14,7 @@ class Settings:
     listen_timeout_seconds: float = 8.0
     log_level: str = "INFO"
     wiz_bulb_ips: tuple[str, ...] = ()
+    wiz_udp_signing_key: str | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -27,6 +28,12 @@ class Settings:
         bulb_ips = tuple(value for value in raw_ips if value)
         for value in bulb_ips:
             ip_address(value)
+        signing_key = os.getenv("WIZ_UDP_SIGNING_KEY", "").strip() or None
+        if signing_key and (
+            len(signing_key) != 32
+            or any(character not in "0123456789abcdefABCDEF" for character in signing_key)
+        ):
+            raise ValueError("WIZ_UDP_SIGNING_KEY must contain exactly 32 hex characters")
         if backend == "wiz" and not bulb_ips:
             raise ValueError("At least one WIZ_BULB_*_IP is required for the WiZ backend")
         return cls(
@@ -37,4 +44,5 @@ class Settings:
             ),
             log_level=os.getenv("SMART_ROOM_LOG_LEVEL", "INFO").strip().upper(),
             wiz_bulb_ips=bulb_ips,
+            wiz_udp_signing_key=signing_key,
         )

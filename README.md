@@ -36,4 +36,4 @@ cd smart-room
 
 ## Physical WiZ validation
 
-On December 1, 2026, both bulbs were discovered and passed an `on -> off -> on` group test. Every requested state was independently read back and verified. The WiZ home currently allows local **All controls** so the bulbs accept unsigned LAN commands. See [HARDWARE.md](HARDWARE.md) and [docs/setup.md](docs/setup.md) for the security tradeoff.
+On December 1, 2026, both bulbs were discovered and passed an `on -> off -> on` group test. On December 2, signed control passed another verified group test with WiZ local communication set to **Only verified controls**. Every requested state was independently read back and verified. The signing key and LAN addresses exist only in the ignored local `.env`.

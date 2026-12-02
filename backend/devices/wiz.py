@@ -16,6 +16,7 @@ class WizLightDevice:
         *,
         timeout_seconds: float = 3.0,
         retries: int = 2,
+        signing_key: str | None = None,
         client: Any | None = None,
     ) -> None:
         if retries < 1:
@@ -31,7 +32,7 @@ class WizLightDevice:
                 raise RuntimeError(
                     "The WiZ backend requires: python -m pip install -r requirements.txt"
                 ) from exc
-            client = wizlight(ip)
+            client = wizlight(ip, signing_key=signing_key)
         self._client = client
 
     async def _bounded(self, operation: str, call: Any) -> Any:
@@ -62,4 +63,3 @@ class WizLightDevice:
                 if value is not None:
                     return bool(value)
         raise DeviceError(f"{self.device_id} returned an invalid power state")
-
