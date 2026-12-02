@@ -1,0 +1,36 @@
+import unittest
+
+from backend.assistant import AssistantCore
+from backend.commands import CommandRouter
+from backend.devices import SimulatedLight, VerifiedLightGroup
+from backend.state import AssistantState
+
+
+class AssistantCoreTests(unittest.IsolatedAsyncioTestCase):
+    def make_assistant(self, *, right_reachable: bool = True) -> AssistantCore:
+        left = SimulatedLight("left")
+        right = SimulatedLight("right")
+        right.reachable = right_reachable
+        return AssistantCore(CommandRouter(), VerifiedLightGroup([left, right]))
+
+    async def test_success_response_and_return_to_idle(self) -> None:
+        assistant = self.make_assistant()
+        self.assertEqual(await assistant.handle_text("lights on"), "Both lights are on.")
+        self.assertIs(assistant.states.state, AssistantState.IDLE)
+
+    async def test_unknown_command_does_not_execute(self) -> None:
+        assistant = self.make_assistant()
+        response = await assistant.handle_text("open the garage")
+        self.assertEqual(response, "I didn't understand that command.")
+        self.assertIs(assistant.states.state, AssistantState.IDLE)
+
+    async def test_partial_failure_is_not_reported_as_success(self) -> None:
+        assistant = self.make_assistant(right_reachable=False)
+        response = await assistant.handle_text("turn off the lights")
+        self.assertEqual(response, "1 of 2 lights turned off; 1 could not be verified.")
+        self.assertIs(assistant.states.state, AssistantState.IDLE)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
