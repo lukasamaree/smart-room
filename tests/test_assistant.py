@@ -44,6 +44,19 @@ class AssistantCoreTests(unittest.IsolatedAsyncioTestCase):
         assistant.cancel_voice_command()
         self.assertIs(assistant.states.state, AssistantState.IDLE)
 
+    async def test_named_color_voice_and_hex(self) -> None:
+        assistant = self.make_assistant()
+        assistant.begin_voice_command()
+        self.assertEqual(await assistant.handle_voice_text("Set the lights to light sky blue."),
+                         "Both lights are light sky blue.")
+        self.assertEqual(await assistant.handle_text("make the lights #204080"),
+                         "Both lights are #204080.")
+
+    async def test_partial_color_failure(self) -> None:
+        assistant = self.make_assistant(right_reachable=False)
+        self.assertEqual(await assistant.handle_text("make the lights coral"),
+                         "I verified coral on 1 of 2 lights.")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,7 +3,19 @@
 from __future__ import annotations
 
 from enum import Enum
+from dataclasses import dataclass
+import json
+from pathlib import Path
 import re
+
+
+@dataclass(frozen=True)
+class SetColor:
+    name: str
+    rgb: tuple[int, int, int]
+
+
+COLORS = json.loads(Path(__file__).with_name("css_colors.json").read_text())
 
 
 class Intent(str, Enum):
@@ -33,7 +45,23 @@ class CommandRouter:
     def normalize(text: str) -> str:
         return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
 
-    def route(self, text: str) -> Intent:
+    def route(self, text: str) -> Intent | SetColor:
+        phrase = text.lower().strip().rstrip(".!").strip()
+        wake = " ".join(self._wake_words)
+        if wake:
+            phrase = re.sub(r"^" + re.escape(wake) + r"\b[, ]*", "", phrase)
+        match = re.fullmatch(
+            r"(?:please )?(?:set|make|turn|change) (?:the |my |both )?"
+            r"(?:bedroom )?lights? (?:to )?([a-z ]+|#[0-9a-f]{6})", phrase
+        )
+        if match:
+            name = match[1].strip()
+            hex_value = name[1:] if name.startswith("#") else COLORS.get(name.replace(" ", ""))
+            if hex_value:
+                if hex_value == "000000":
+                    return Intent.LIGHTS_OFF
+                r, g, b = bytes.fromhex(hex_value)
+                return SetColor(name, (r, g, b))
         words = self.normalize(text).split()
         if self._wake_words and tuple(words[: len(self._wake_words)]) == self._wake_words:
             words = words[len(self._wake_words) :]

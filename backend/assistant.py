@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from backend.commands import CommandRouter, Intent
+from backend.commands.router import SetColor
 from backend.devices.simulated import VerifiedLightGroup
 from backend.responses import for_group_result
 from backend.state import AssistantState, StateMachine
@@ -47,6 +48,14 @@ class AssistantCore:
         if intent is Intent.UNKNOWN:
             self.states.transition(AssistantState.RESPONDING)
             response = "I didn't understand that command."
+        elif isinstance(intent, SetColor):
+            self.states.transition(AssistantState.EXECUTING)
+            verified, total = await self.lights.set_color(intent.rgb)
+            self.states.transition(AssistantState.RESPONDING)
+            if verified == total == 2:
+                response = f"Both lights are {intent.name}."
+            else:
+                response = f"I verified {intent.name} on {verified} of {total} lights."
         else:
             self.states.transition(AssistantState.EXECUTING)
             result = await self.lights.set_power(intent is Intent.LIGHTS_ON)

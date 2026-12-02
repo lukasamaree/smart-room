@@ -12,7 +12,15 @@ class SimulatedLight:
     def __init__(self, device_id: str, *, initial_on: bool = False) -> None:
         self.device_id = device_id
         self._on = initial_on
+        self._rgb = None
         self.reachable = True
+
+    async def set_color(self, rgb):
+        await self.set_power(True)
+        self._rgb = rgb
+
+    async def get_color(self):
+        return self._rgb if await self.get_power() else None
 
     async def set_power(self, on: bool) -> None:
         await asyncio.sleep(0)
@@ -57,3 +65,14 @@ class VerifiedLightGroup:
             *(self._set_and_verify(light, on) for light in self._lights)
         )
         return GroupResult(on, tuple(results))
+
+    async def set_color(self, rgb: tuple[int, int, int]) -> tuple[int, int]:
+        async def verified(light: LightDevice) -> bool:
+            try:
+                await light.set_color(rgb)
+                return await light.get_color() == rgb
+            except (DeviceError, OSError, TimeoutError):
+                return False
+
+        results = await asyncio.gather(*(verified(light) for light in self._lights))
+        return sum(results), len(results)

@@ -30,7 +30,7 @@ class CommandRouterTests(unittest.TestCase):
             "play music",
             "lights",
             "turn on and off the lights",
-            "make the lights blue",
+            "make the lights blue or red",
             "run this shell command",
             "",
         ):

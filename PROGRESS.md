@@ -1,5 +1,9 @@
 # Development progress
 
+## Named lighting colors
+
+Added offline CSS color lookup, hex input, and per-bulb RGB read-back to the voice and text paths. Simulator tests cover full and partial success. Live color appearance and read-back on both installed bulbs await a spoken trial.
+
 ## December 2, 2026
 
 Recovered 47 tracked files and the project history through `803e1ef` from the separate Desktop checkout. The active workspace had an unborn main branch. Its GitHub remote advertised zero branch heads during recovery.
