@@ -54,6 +54,14 @@ class SherpaWakeWordDetectorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             detector.process_pcm16(b"\x00")
 
+    def test_loud_peaks_retain_relative_amplitude(self) -> None:
+        spotter = FakeSpotter()
+        detector = SherpaWakeWordDetector(None, None, spotter=spotter)
+        detector.process_pcm16(array("h", [8000, 16000]).tobytes())
+        _, samples = spotter.stream.samples[0]
+        self.assertAlmostEqual(float(samples[0]), 0.5)
+        self.assertAlmostEqual(float(samples[1]), 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

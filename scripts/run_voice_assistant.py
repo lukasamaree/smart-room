@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from collections import deque
 from pathlib import Path
 import time
 
@@ -46,9 +47,8 @@ def make_assistant(settings: Settings) -> AssistantCore:
     )
 
 
-def capture_command(device_index: int | None, timeout: float) -> bytes | None:
-    """Calibrate briefly, then capture one utterance entirely in memory."""
-    ambient: list[float] = []
+def capture_command(device_index: int | None, timeout: float, threshold: float) -> bytes | None:
+    """Capture from the first block following the prompt."""
     with sd.RawInputStream(
         samplerate=SAMPLE_RATE,
         blocksize=BLOCK_SIZE,
@@ -56,11 +56,6 @@ def capture_command(device_index: int | None, timeout: float) -> bytes | None:
         channels=1,
         dtype="int16",
     ) as stream:
-        for _ in range(5):
-            data, _ = stream.read(BLOCK_SIZE)
-            rms, _ = pcm16_levels(bytes(data))
-            ambient.append(rms)
-        threshold = speech_threshold(ambient)
         segmenter = SpeechSegmenter(speech_rms=threshold)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
@@ -92,11 +87,14 @@ async def run(args: argparse.Namespace) -> None:
             dtype="int16",
         ) as stream:
             keyword = None
+            ambient = deque(maxlen=50)  # Four seconds at 80 ms per block.
             while keyword is None:
                 data, overflowed = stream.read(1_280)
                 if overflowed:
                     print("Microphone overflow; continuing safely.", flush=True)
-                keyword = detector.process_pcm16(bytes(data))
+                block = bytes(data)
+                ambient.append(pcm16_levels(block)[0])
+                keyword = detector.process_pcm16(block)
 
         assistant.begin_voice_command()
         print("Wake word detected. Listening...", flush=True)
@@ -105,6 +103,7 @@ async def run(args: argparse.Namespace) -> None:
             capture_command,
             device_index,
             settings.listen_timeout_seconds,
+            speech_threshold(list(ambient)),
         )
         if audio is None:
             assistant.cancel_voice_command()

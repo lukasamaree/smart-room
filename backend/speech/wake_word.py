@@ -7,7 +7,7 @@ import re
 from tempfile import NamedTemporaryFile
 from typing import Any
 
-import numpy as np
+from backend.audio.gain import amplified_pcm16
 
 
 class SherpaWakeWordDetector:
@@ -66,8 +66,7 @@ class SherpaWakeWordDetector:
     def process_pcm16(self, data: bytes) -> str | None:
         if len(data) % 2:
             raise ValueError("PCM16 data must contain complete 16-bit samples")
-        samples = np.frombuffer(data, dtype="<i2").astype(np.float32) / 32768.0
-        samples = np.clip(samples * self.input_gain, -1.0, 1.0)
+        samples = amplified_pcm16(data, self.input_gain)
         self._stream.accept_waveform(self.sample_rate, samples)
         while self._spotter.is_ready(self._stream):
             self._spotter.decode_stream(self._stream)

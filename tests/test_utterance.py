@@ -29,7 +29,15 @@ class SpeechSegmenterTests(unittest.TestCase):
 
     def test_threshold_tracks_ambient_with_a_floor(self) -> None:
         self.assertEqual(speech_threshold([1, 2, 3]), 40)
-        self.assertEqual(speech_threshold([10, 20]), 60)
+        self.assertEqual(speech_threshold([80] * 20 + [4000]), 120)
+
+    def test_command_over_background_with_loud_beats(self) -> None:
+        threshold = speech_threshold([100, 110, 4000, 120] * 8)
+        segmenter = SpeechSegmenter(speech_rms=threshold)
+        self.assertIsNone(segmenter.add(pcm_block(230)))
+        for _ in range(7):
+            self.assertIsNone(segmenter.add(pcm_block(110)))
+        self.assertIsNotNone(segmenter.add(pcm_block(110)))
 
 
 if __name__ == "__main__":

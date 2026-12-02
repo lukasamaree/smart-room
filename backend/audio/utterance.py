@@ -51,4 +51,6 @@ def speech_threshold(ambient_rms: list[float]) -> float:
     """Choose a conservative threshold from a short ambient calibration."""
     if not ambient_rms:
         raise ValueError("ambient calibration cannot be empty")
-    return max(40.0, max(ambient_rms) * 3.0)
+    # A lower quartile limits the influence of beats and the wake phrase.
+    baseline = sorted(ambient_rms)[(len(ambient_rms) - 1) // 4]
+    return max(40.0, baseline * 1.5)

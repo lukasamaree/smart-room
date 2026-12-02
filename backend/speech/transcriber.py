@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-import numpy as np
+from backend.audio.gain import amplified_pcm16
 
 
 class FasterWhisperTranscriber:
@@ -35,8 +35,7 @@ class FasterWhisperTranscriber:
     def transcribe_pcm16(self, data: bytes) -> str:
         if len(data) % 2:
             raise ValueError("PCM16 data must contain complete 16-bit samples")
-        audio = np.frombuffer(data, dtype="<i2").astype(np.float32) / 32768.0
-        audio = np.clip(audio * self.input_gain, -1.0, 1.0)
+        audio = amplified_pcm16(data, self.input_gain)
         segments, _ = self._model.transcribe(
             audio,
             language="en",

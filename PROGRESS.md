@@ -1,5 +1,9 @@
 # Development progress
 
+## Background music
+
+Wake detection and transcription now limit gain at loud peaks. Command capture uses recent pre-wake sound levels and keeps the first block after the prompt. Synthetic level tests cover beats and peak preservation. Live recognition and false triggers with music still need room testing.
+
 ## Named lighting colors
 
 Added offline CSS color lookup, hex input, and per-bulb RGB read-back to the voice and text paths. Simulator tests cover full and partial success. Live color appearance and read-back on both installed bulbs await a spoken trial.
