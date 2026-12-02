@@ -57,6 +57,19 @@ class AssistantCoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await assistant.handle_text("make the lights coral"),
                          "I verified coral on 1 of 2 lights.")
 
+    async def test_describe_hex(self) -> None:
+        assistant = self.make_assistant()
+        for literal, expected in [
+            ("#000000", "0.0%, brightness 0.0%"),
+            ("#FFFFFF", "0.0%, brightness 100.0%"),
+            ("hex eight zero four zero zero zero", "100.0%, brightness 50.2%"),
+            ("#A52A2A", "74.5%, brightness 64.7%"),
+        ]:
+            assistant.begin_voice_command()
+            self.assertEqual(await assistant.handle_voice_text("describe " + literal),
+                             "HSV saturation " + expected + ".")
+            self.assertIs(assistant.states.state, AssistantState.IDLE)
+
     async def test_brown_requires_verified_dimming(self) -> None:
         class StuckDimmer(SimulatedLight):
             async def get_color_settings(self):

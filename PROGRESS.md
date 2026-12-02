@@ -1,5 +1,8 @@
 # Development progress
 
+Hex lookup now reports HSV saturation and brightness locally for every six-digit RGB value.
+The voice and text paths share the lookup. Tests cover black, white and chromatic examples.
+
 ## Brightness-aware lighting
 
 Superseded the hand-tuned brown with LEE filter data. Four measured lighting targets and

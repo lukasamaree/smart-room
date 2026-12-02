@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from enum import Enum
+from colorsys import rgb_to_hsv
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -20,6 +21,26 @@ class SetColor:
 COLORS = json.loads(Path(__file__).with_name("css_colors.json").read_text())
 
 HEX_WORDS = dict(zip("zero one two three four five six seven eight nine".split(), "0123456789"))
+
+
+def hex_digits(literal: str) -> str | None:
+    if literal.startswith("#"):
+        digits = literal[1:]
+    elif literal.startswith("hex "):
+        tokens = literal[4:].replace(",", " ").split()
+        digits = "".join(HEX_WORDS.get(token, token) for token in tokens)
+    else:
+        return None
+    return digits if re.fullmatch("[0-9a-f]{6}", digits) else None
+
+
+@dataclass(frozen=True)
+class DescribeHex:
+    digits: str
+
+    def describe(self) -> str:
+        _, saturation, value = rgb_to_hsv(*(channel / 255 for channel in bytes.fromhex(self.digits)))
+        return f"HSV saturation {saturation:.1%}, brightness {value:.1%}."
 
 
 class Intent(str, Enum):
@@ -49,11 +70,18 @@ class CommandRouter:
     def normalize(text: str) -> str:
         return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
 
-    def route(self, text: str) -> Intent | SetColor:
+    def route(self, text: str) -> Intent | SetColor | DescribeHex:
         phrase = text.lower().strip().rstrip(".!").strip()
         wake = " ".join(self._wake_words)
         if wake:
             phrase = re.sub(r"^" + re.escape(wake) + r"\b[, ]*", "", phrase)
+        query = re.fullmatch(
+            r"(?:describe |(?:what (?:is|are) the )?saturation and brightness (?:of|for) )(.+)",
+            phrase.removesuffix("?"),
+        )
+        if query:
+            digits = hex_digits(query[1])
+            return DescribeHex(digits) if digits else Intent.UNKNOWN
         match = re.fullmatch(
             r"(?:please )?(?:set|make|turn|change) (?:the |my |both )?"
             r"(?:bedroom )?lights? (?:to )?([a-z ]+|#[0-9a-f]{6}|hex [a-z0-9 ,]+)", phrase
@@ -61,8 +89,8 @@ class CommandRouter:
         if match:
             name = match[1].strip()
             if name.startswith("hex "):
-                digits = "".join(HEX_WORDS.get(word, word) for word in name[4:].replace(",", " ").split())
-                if not re.fullmatch("[0-9a-f]{6}", digits):
+                digits = hex_digits(name)
+                if digits is None:
                     return Intent.UNKNOWN
                 name = "#" + digits
             key = name.replace(" ", "")
