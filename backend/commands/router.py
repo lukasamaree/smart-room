@@ -7,18 +7,18 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 import re
+from .lighting_palette import LEE_XYY, named_target
 
 
 @dataclass(frozen=True)
 class SetColor:
     name: str
     rgb: tuple[int, int, int]
+    brightness: int | None = None
 
 
 COLORS = json.loads(Path(__file__).with_name("css_colors.json").read_text())
 
-# Room-light tuning applies only to named colors, never literal RGB requests.
-ROOM_COLORS = {"brown": "582000"}
 HEX_WORDS = dict(zip("zero one two three four five six seven eight nine".split(), "0123456789"))
 
 
@@ -66,7 +66,12 @@ class CommandRouter:
                     return Intent.UNKNOWN
                 name = "#" + digits
             key = name.replace(" ", "")
-            hex_value = name[1:] if name.startswith("#") else ROOM_COLORS.get(key, COLORS.get(key))
+            if not name.startswith("#") and (key in COLORS or key in LEE_XYY):
+                if key == "black":
+                    return Intent.LIGHTS_OFF
+                rgb, percent = named_target(key, COLORS.get(key))
+                return SetColor(name, rgb, percent)
+            hex_value = name[1:] if name.startswith("#") else None
             if hex_value:
                 if hex_value == "000000":
                     return Intent.LIGHTS_OFF

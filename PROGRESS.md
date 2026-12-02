@@ -1,5 +1,13 @@
 # Development progress
 
+## Brightness-aware lighting
+
+Superseded the hand-tuned brown with LEE filter data. Four measured lighting targets and
+the remaining CSS names now request explicit dimming. Read-back verifies both RGB and
+dimmer level. Literal hex preserves the current brightness. Room appearance still needs visual evaluation.
+The first live group attempt failed verification. On retry both bulbs confirmed
+RGB (255, 99, 2) and 3% dimming for brown. All 32 automated tests passed.
+
 ## Brown preset
 
 Both bulbs reported CSS brown (165, 42, 42) at full brightness when the room looked pink.

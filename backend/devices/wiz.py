@@ -53,20 +53,26 @@ class WizLightDevice:
         method = self._client.turn_on if on else self._client.turn_off
         await self._bounded("power request", method)
 
-    async def set_color(self, rgb: tuple[int, int, int]) -> None:
+    async def set_color(self, rgb: tuple[int, int, int], brightness=None) -> None:
         from pywizlight import PilotBuilder
 
-        pilot = PilotBuilder(rgbww=(*rgb, 0, 0))
+        level = None if brightness is None else round(255 * brightness / 100)
+        pilot = PilotBuilder(rgbww=(*rgb, 0, 0), brightness=level)
         await self._bounded("color request", lambda: self._client.turn_on(pilot))
 
     async def get_color(self):
+        color, _ = await self.get_color_settings()
+        return color
+
+    async def get_color_settings(self):
         states = await self._bounded("color query", self._client.updateState)
         for state in states or ():
             if (state and state.get_state() and not state.get_scene_id()
                     and not state.get_colortemp() and not state.get_warm_white()
                     and not state.get_cold_white()):
-                return state.get_rgb()
-        return None
+                level = state.get_brightness()
+                return state.get_rgb(), None if level is None else round(level * 100 / 255)
+        return None, None
 
     async def get_power(self) -> bool:
         states = await self._bounded("state query", self._client.updateState)

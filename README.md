@@ -46,7 +46,12 @@ After the wake prompt, say `set the lights to light sky blue` or `make the light
 The local lookup table uses the 148 [CSS named colors](https://www.w3.org/TR/css-color-4/#named-colors).
 The text interface also accepts six-digit RGB hex such as `set the lights to #2060ff`.
 Color commands turn the lights on. Black turns them off. The physical shade depends on the LEDs.
-Brown uses a room-light preset (`#582000`) with lower red and no blue. For literal RGB,
+Brown, chocolate, light red and half mustard yellow use measured daylight chromaticity and transmission from
+[LEE 746](https://leefilters.com/colour/746-brown/), [156](https://leefilters.com/colour/156-chocolate/),
+[182](https://leefilters.com/colour/182-light-red/) and [642](https://leefilters.com/colour/642-half-mustard-yellow/).
+Other named shades use linearized CSS values. The brightest channel sets dimming and
+the remaining channel ratios set hue. This estimates LED output with sRGB primaries;
+the bulb's actual gamut and dimming curve require optical calibration. For literal RGB at the current brightness,
 say `set the lights to hex A five two A two A` or enter `set the lights to #A52A2A`.
 
 Use the provisioned Python 3.12 environment:

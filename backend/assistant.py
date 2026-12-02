@@ -50,7 +50,7 @@ class AssistantCore:
             response = "I didn't understand that command."
         elif isinstance(intent, SetColor):
             self.states.transition(AssistantState.EXECUTING)
-            verified, total = await self.lights.set_color(intent.rgb)
+            verified, total = await self.lights.set_color(intent.rgb, intent.brightness)
             self.states.transition(AssistantState.RESPONDING)
             if verified == total == 2:
                 response = f"Both lights are {intent.name}."

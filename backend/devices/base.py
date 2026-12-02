@@ -40,7 +40,9 @@ class GroupResult:
 class LightDevice(Protocol):
     device_id: str
 
-    async def set_color(self, rgb: tuple[int, int, int]) -> None: ...
+    async def set_color(self, rgb: tuple[int, int, int], brightness: int | None = None) -> None: ...
+
+    async def get_color_settings(self): ...
 
     async def get_color(self) -> tuple[int, int, int] | None:
         """Read the active static RGB value, or None when unavailable."""

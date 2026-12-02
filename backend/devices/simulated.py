@@ -13,11 +13,17 @@ class SimulatedLight:
         self.device_id = device_id
         self._on = initial_on
         self._rgb = None
+        self._brightness = 100
         self.reachable = True
 
-    async def set_color(self, rgb):
+    async def set_color(self, rgb, brightness=None):
         await self.set_power(True)
         self._rgb = rgb
+        if brightness is not None:
+            self._brightness = brightness
+
+    async def get_color_settings(self):
+        return await self.get_color(), self._brightness
 
     async def get_color(self):
         return self._rgb if await self.get_power() else None
@@ -66,11 +72,12 @@ class VerifiedLightGroup:
         )
         return GroupResult(on, tuple(results))
 
-    async def set_color(self, rgb: tuple[int, int, int]) -> tuple[int, int]:
+    async def set_color(self, rgb: tuple[int, int, int], brightness=None) -> tuple[int, int]:
         async def verified(light: LightDevice) -> bool:
             try:
-                await light.set_color(rgb)
-                return await light.get_color() == rgb
+                await light.set_color(rgb, brightness)
+                color, dimming = await light.get_color_settings()
+                return color == rgb and (brightness is None or dimming == brightness)
             except (DeviceError, OSError, TimeoutError):
                 return False
 

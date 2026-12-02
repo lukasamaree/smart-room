@@ -26,7 +26,10 @@ class CommandRouterTests(unittest.TestCase):
         self.assertEqual(router.route("Computer, lights off"), Intent.LIGHTS_OFF)
 
     def test_brown_preset_does_not_override_explicit_hex(self) -> None:
-        self.assertEqual(self.router.route("turn lights brown").rgb, (88, 32, 0))
+        brown = self.router.route("turn lights brown")
+        self.assertEqual(brown.brightness, 3)
+        self.assertGreater(brown.rgb[0], brown.rgb[1])
+        self.assertGreater(brown.rgb[1], brown.rgb[2])
         self.assertEqual(self.router.route("set lights to hex a five two a two a").rgb,
                          (165, 42, 42))
         self.assertEqual(self.router.route("set lights to hex zero zero f f zero zero").rgb,

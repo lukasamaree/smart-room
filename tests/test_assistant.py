@@ -57,6 +57,15 @@ class AssistantCoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await assistant.handle_text("make the lights coral"),
                          "I verified coral on 1 of 2 lights.")
 
+    async def test_brown_requires_verified_dimming(self) -> None:
+        class StuckDimmer(SimulatedLight):
+            async def get_color_settings(self):
+                return await self.get_color(), 100
+
+        assistant = AssistantCore(CommandRouter(), VerifiedLightGroup([StuckDimmer("left")]))
+        self.assertEqual(await assistant.handle_text("turn lights brown"),
+                         "I verified brown on 0 of 1 lights.")
+
 
 if __name__ == "__main__":
     unittest.main()
