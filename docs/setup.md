@@ -33,4 +33,6 @@ cd smart-room
 
 5. Copy discovered addresses to an uncommitted `.env`, set `SMART_ROOM_DEVICE_BACKEND=wiz`, load it with `set -a; source .env; set +a`, and test one command while watching both bulbs. Never commit fixed LAN addresses.
 
-Discovery on December 1, 2026 returned zero lights for both `192.168.1.255` and `255.255.255.255`. No bulb state was changed.
+An initial discovery attempt returned no lights. After the bulbs were connected in the WiZ app, discovery found both devices and a verified `on -> off -> on` group test succeeded on December 1, 2026.
+
+The installed bulb firmware rejected unsigned writes while WiZ local communication was set to verified-only mode. The owner changed **Settings > Security > Local communication** to **All controls**, after which both state changes succeeded. This allows LAN clients to send unsigned controls; switch back to verified-only mode if a local-integration signing key becomes available.

@@ -29,5 +29,8 @@ No additional hardware is proven necessary yet. A separate speaker is not needed
 
 ## Current physical blockers
 
-- Both WiZ bulbs must be powered, visible in the WiZ app, and connected to the same LAN. Read-only discovery currently receives no responses.
 - Microphone/ESP32 wiring remains blocked on clear front/back photos or exact model and pin-label information. Software cannot safely infer those electrical details.
+
+## WiZ validation
+
+Both bulbs were discovered and passed verified group off/on control on December 1, 2026. Local communication is currently set to **All controls**, which permits unsigned commands from devices on the home LAN. Prefer **Only verified controls** later if the WiZ app exposes the local-integration security-key export.

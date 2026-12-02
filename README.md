@@ -14,7 +14,7 @@ Milestone 1 is implemented as a safe foundation, and the unvalidated Milestone 2
 - configuration and hardware/setup documentation.
 - local WiZ discovery plus a real WiZ adapter with bounded retries, timeouts, and read-back verification.
 
-No physical devices were discovered or changed, and no microphones, firmware, speech models, wake-word models, or audio output are active yet. The simulator is intentionally the default.
+Both physical WiZ bulbs have now passed a local group-control test with per-device state verification. No microphones, firmware, speech models, wake-word models, or audio output are active yet. The simulator remains the committed default; physical addresses stay only in the ignored local `.env`.
 
 ## Try the safe text prototype
 
@@ -34,6 +34,6 @@ cd smart-room
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-## Next owner-assisted step
+## Physical WiZ validation
 
-Milestone 2 requires both WiZ bulbs powered and joined to the same LAN as the backend computer. The December 1, 2026 discovery attempt on the current `192.168.1.0/24` LAN found zero bulbs. Confirm the bulbs are online in the WiZ app and that local/LAN control and broadcast traffic are allowed, then rerun the documented discovery command. See [HARDWARE.md](HARDWARE.md) and [docs/setup.md](docs/setup.md).
+On December 1, 2026, both bulbs were discovered and passed an `on -> off -> on` group test. Every requested state was independently read back and verified. The WiZ home currently allows local **All controls** so the bulbs accept unsigned LAN commands. See [HARDWARE.md](HARDWARE.md) and [docs/setup.md](docs/setup.md) for the security tradeoff.

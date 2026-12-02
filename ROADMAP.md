@@ -6,9 +6,9 @@ Complete and validate milestones in order.
 
 - Documentation, deterministic routing, device contracts, simulator, verified group results, state machine, and tests.
 
-## 2. Physical WiZ control — adapter implemented, hardware validation pending
+## 2. Physical WiZ control — validated
 
-- The `pywizlight` adapter, discovery script, state read-back, retries/timeouts, and partial failure tests are implemented. Discovery found no bulbs on the current LAN; physical validation remains.
+- The `pywizlight` adapter, discovery script, state read-back, retries/timeouts, and partial failure tests are implemented. Both physical bulbs passed verified group off/on control on December 1, 2026.
 
 ## 3. Computer-microphone voice pipeline
 
