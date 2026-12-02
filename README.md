@@ -13,7 +13,7 @@ The local voice-to-light path is implemented on macOS:
 - standard-library automated tests;
 - configuration and hardware/setup documentation.
 - local WiZ discovery plus a real WiZ adapter with bounded retries, timeouts, and read-back verification.
-- configurable local wake-word detection with Sherpa-ONNX (default `Hey Jarvis`);
+- configurable local wake-word detection with Sherpa-ONNX (default `Hey Freddie`);
 - local in-memory English transcription with faster-whisper `tiny.en`;
 - macOS on-device spoken responses and a short, silence-bounded command window.
 
@@ -34,11 +34,11 @@ From the repository root, load the private WiZ configuration and start the assis
 set -a
 source .env
 set +a
-export SMART_ROOM_WAKE_WORD="hey jarvis"
+export SMART_ROOM_WAKE_WORD="hey freddie"
 python -u -m scripts.run_voice_assistant
 ```
 
-Say `Hey Jarvis`, wait for `Yes?`, then say `turn on the lights` or `turn off the lights`. Press `Ctrl+C` to stop. Audio is processed in memory and discarded.
+Say `Hey Freddie`, wait for `Yes?`, then say `turn on the lights` or `turn off the lights`. Press `Ctrl+C` to stop. Audio is processed in memory and discarded.
 
 ## Try the safe text prototype
 

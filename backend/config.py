@@ -10,7 +10,7 @@ import os
 @dataclass(frozen=True)
 class Settings:
     device_backend: str = "simulated"
-    wake_word: str = "hey jarvis"
+    wake_word: str = "hey freddie"
     listen_timeout_seconds: float = 8.0
     log_level: str = "INFO"
     wiz_bulb_ips: tuple[str, ...] = ()
