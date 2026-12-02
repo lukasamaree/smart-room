@@ -48,6 +48,14 @@ class CommandRouterTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertEqual(self.router.route(phrase), Intent.UNKNOWN)
 
+    def test_adjust_hex_by_voice(self):
+        cmd = "set lights to hex zero zero eight zero zero zero at "
+        color = self.router.route(cmd + "fifty percent saturation and twenty-five percent brightness")
+        self.assertEqual((color.rgb, color.brightness), ((128, 255, 128), 25))
+        self.assertIs(self.router.route(cmd + "0% saturation and 0% brightness"), Intent.LIGHTS_OFF)
+        for suffix in ("101% saturation and 2% brightness", "50% saturation and -1% brightness"):
+            self.assertIs(self.router.route(cmd + suffix), Intent.UNKNOWN)
+
 
 if __name__ == "__main__":
     unittest.main()

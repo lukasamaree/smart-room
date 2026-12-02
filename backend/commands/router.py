@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from colorsys import rgb_to_hsv
+from colorsys import hsv_to_rgb, rgb_to_hsv
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -21,6 +21,16 @@ class SetColor:
 COLORS = json.loads(Path(__file__).with_name("css_colors.json").read_text())
 
 HEX_WORDS = dict(zip("zero one two three four five six seven eight nine".split(), "0123456789"))
+
+PERCENT_WORDS = dict(zip(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(),
+    range(20),
+))
+for tens, word in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2):
+    PERCENT_WORDS[word] = tens * 10
+    for unit, digit in list(HEX_WORDS.items())[1:]:
+        PERCENT_WORDS[f"{word} {unit}"] = tens * 10 + int(digit)
+PERCENT_WORDS["one hundred"] = 100
 
 
 def hex_digits(literal: str) -> str | None:
@@ -47,6 +57,31 @@ class Intent(str, Enum):
     LIGHTS_ON = "lights_on"
     LIGHTS_OFF = "lights_off"
     UNKNOWN = "unknown_command"
+
+
+def adjusted_hex(target: str) -> SetColor | Intent:
+    number_words = "|".join(PERCENT_WORDS).replace(" ", "[ -]")
+    value = rf"([0-9]{{1,3}}|{number_words})\s*(?:%|percent)"
+    match = re.fullmatch(
+        rf"(.+?)[, ]+(?:(?:at|with) )?{value} saturation[, ]+(?:and )?{value} brightness",
+        target,
+    )
+    if not match:
+        return Intent.UNKNOWN
+    digits = hex_digits(match[1])
+    levels = [int(word) if word.isdigit() else PERCENT_WORDS.get(word.replace("-", " "), -1)
+              for word in match.groups()[1:]]
+    if not digits or any(level < 0 or level > 100 for level in levels):
+        return Intent.UNKNOWN
+    saturation, brightness = levels
+    if brightness == 0:
+        return Intent.LIGHTS_OFF
+    channels = bytes.fromhex(digits)
+    if len(set(channels)) == 1 and saturation:
+        return Intent.UNKNOWN  # An achromatic reference has no hue to saturate.
+    hue, _, _ = rgb_to_hsv(*(v / 255 for v in channels))
+    rgb = tuple(round(v * 255) for v in hsv_to_rgb(hue, saturation / 100, 1))
+    return SetColor(f"#{digits} at {saturation}% saturation and {brightness}% brightness", rgb, brightness)
 
 
 class CommandRouter:
@@ -84,10 +119,12 @@ class CommandRouter:
             return DescribeHex(digits) if digits else Intent.UNKNOWN
         match = re.fullmatch(
             r"(?:please )?(?:set|make|turn|change) (?:the |my |both )?"
-            r"(?:bedroom )?lights? (?:to )?([a-z ]+|#[0-9a-f]{6}|hex [a-z0-9 ,]+)", phrase
+            r"(?:bedroom )?lights? (?:to )?(.+)", phrase
         )
         if match:
             name = match[1].strip()
+            if "saturation" in name or "brightness" in name:
+                return adjusted_hex(name)
             if name.startswith("hex "):
                 digits = hex_digits(name)
                 if digits is None:
@@ -99,7 +136,7 @@ class CommandRouter:
                     return Intent.LIGHTS_OFF
                 rgb, percent = named_target(key, COLORS.get(key))
                 return SetColor(name, rgb, percent)
-            hex_value = name[1:] if name.startswith("#") else None
+            hex_value = hex_digits(name)
             if hex_value:
                 if hex_value == "000000":
                     return Intent.LIGHTS_OFF

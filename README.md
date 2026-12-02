@@ -46,6 +46,11 @@ Ask `describe #A52A2A` or say `describe hex A five two A two A` for HSV saturati
 and brightness to one decimal place. This lookup leaves the lights untouched.
 HSV brightness measures the largest RGB channel as a percentage of 255.
 
+Say "set the lights to hex zero zero eight zero zero zero at fifty percent saturation
+and twenty-five percent brightness." The hex supplies the hue, saturation controls
+the color mix, and brightness controls the WiZ dimmer. Use whole percentages from
+0 to 100. Zero brightness turns the lights off. Gray references support zero saturation.
+
 After the wake prompt, say `set the lights to light sky blue` or `make the lights coral`.
 The local lookup table uses the 148 [CSS named colors](https://www.w3.org/TR/css-color-4/#named-colors).
 The text interface also accepts six-digit RGB hex such as `set the lights to #2060ff`.

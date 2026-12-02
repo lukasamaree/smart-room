@@ -1,5 +1,8 @@
 # Development progress
 
+Spoken and typed hex commands can now specify saturation and dimmer percentages together.
+The existing group controller verifies the resulting RGB and dimmer settings.
+
 Hex lookup now reports HSV saturation and brightness locally for every six-digit RGB value.
 The voice and text paths share the lookup. Tests cover black, white and chromatic examples.
 
