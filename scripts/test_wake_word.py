@@ -18,7 +18,7 @@ def main() -> int:
     parser.add_argument("--device", default="MacBook Pro Microphone")
     args = parser.parse_args()
 
-    model_dir = Path("models/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20")
+    model_dir = Path("models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01")
     detector = SherpaWakeWordDetector(model_dir, Path("models/keywords.txt"))
     device_index, device_name = find_input_device(args.device)
     sample_rate = 16_000

@@ -39,7 +39,7 @@ class FakeSpotter:
 class SherpaWakeWordDetectorTests(unittest.TestCase):
     def test_pcm_is_normalized_and_detection_resets_stream(self) -> None:
         spotter = FakeSpotter("HEY_FREDDIE")
-        detector = SherpaWakeWordDetector(None, None, spotter=spotter)
+        detector = SherpaWakeWordDetector(None, None, input_gain=1.0, spotter=spotter)
         data = array("h", [-32768, 0, 16384]).tobytes()
 
         self.assertEqual(detector.process_pcm16(data), "HEY_FREDDIE")

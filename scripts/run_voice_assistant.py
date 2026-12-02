@@ -25,7 +25,7 @@ from scripts.test_microphone import find_input_device
 
 SAMPLE_RATE = 16_000
 BLOCK_SIZE = 1_600
-MODEL_DIR = Path("models/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20")
+MODEL_DIR = Path("models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01")
 
 
 def make_assistant(settings: Settings) -> AssistantCore:

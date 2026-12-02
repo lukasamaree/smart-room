@@ -8,7 +8,7 @@ import urllib.request
 
 
 MODEL_ROOT = Path("models")
-KWS_NAME = "sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20"
+KWS_NAME = "sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01"
 KWS_URL = (
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/"
     f"{KWS_NAME}.tar.bz2"
@@ -33,13 +33,13 @@ def main() -> int:
     keyword_tokens = text2token(
         ["HEY FREDDIE"],
         tokens=str(kws_dir / "tokens.txt"),
-        tokens_type="phone+ppinyin",
-        lexicon=str(kws_dir / "en.phone"),
+        tokens_type="bpe",
+        bpe_model=str(kws_dir / "bpe.model"),
     )
     if not keyword_tokens:
         raise RuntimeError("HEY FREDDIE is not supported by the wake-word lexicon")
     (MODEL_ROOT / "keywords.txt").write_text(
-        " ".join(keyword_tokens[0]) + " :2.5 #0.10 @HEY_FREDDIE\n",
+        " ".join(keyword_tokens[0]) + " :2.0 #0.10 @HEY_FREDDIE\n",
         encoding="utf-8",
     )
     print("Hey Freddie keyword tokens are ready.")

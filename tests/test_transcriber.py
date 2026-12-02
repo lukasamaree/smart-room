@@ -18,7 +18,7 @@ class FakeModel:
 class TranscriberTests(unittest.TestCase):
     def test_transcribes_pcm_in_memory_with_deterministic_settings(self) -> None:
         model = FakeModel()
-        transcriber = FasterWhisperTranscriber(model=model)
+        transcriber = FasterWhisperTranscriber(input_gain=1.0, model=model)
         text = transcriber.transcribe_pcm16(b"\x00\x00\xff\x7f")
         self.assertEqual(text, "turn off the lights")
         self.assertEqual(model.kwargs["language"], "en")

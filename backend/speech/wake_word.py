@@ -15,25 +15,29 @@ class SherpaWakeWordDetector:
         keywords_file: Path,
         *,
         num_threads: int = 2,
+        input_gain: float = 8.0,
         spotter: Any | None = None,
     ) -> None:
+        if input_gain <= 0:
+            raise ValueError("input gain must be positive")
         self.sample_rate = 16_000
+        self.input_gain = input_gain
         if spotter is None:
             import sherpa_onnx
 
+            def model_file(pattern: str) -> str:
+                matches = sorted(model_dir.glob(pattern))
+                if len(matches) != 1:
+                    raise FileNotFoundError(
+                        f"Expected one wake model file matching {pattern!r} in {model_dir}"
+                    )
+                return str(matches[0])
+
             spotter = sherpa_onnx.KeywordSpotter(
                 tokens=str(model_dir / "tokens.txt"),
-                encoder=str(
-                    model_dir
-                    / "encoder-epoch-13-avg-2-chunk-8-left-64.int8.onnx"
-                ),
-                decoder=str(
-                    model_dir / "decoder-epoch-13-avg-2-chunk-8-left-64.onnx"
-                ),
-                joiner=str(
-                    model_dir
-                    / "joiner-epoch-13-avg-2-chunk-8-left-64.int8.onnx"
-                ),
+                encoder=model_file("encoder-*-chunk-16-*.int8.onnx"),
+                decoder=model_file("decoder-*-chunk-16-left-64.onnx"),
+                joiner=model_file("joiner-*-chunk-16-*.int8.onnx"),
                 keywords_file=str(keywords_file),
                 num_threads=num_threads,
                 provider="cpu",
@@ -45,6 +49,7 @@ class SherpaWakeWordDetector:
         if len(data) % 2:
             raise ValueError("PCM16 data must contain complete 16-bit samples")
         samples = np.frombuffer(data, dtype="<i2").astype(np.float32) / 32768.0
+        samples = np.clip(samples * self.input_gain, -1.0, 1.0)
         self._stream.accept_waveform(self.sample_rate, samples)
         while self._spotter.is_ready(self._stream):
             self._spotter.decode_stream(self._stream)
