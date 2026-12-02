@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 from .lighting_palette import LEE_XYY, named_target
+from .scenes import ActivateScene, scene_named
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,7 @@ class DescribeHex:
 
 
 class Intent(str, Enum):
+    LIST_SCENES = "list_scenes"
     LIGHTS_ON = "lights_on"
     LIGHTS_OFF = "lights_off"
     UNKNOWN = "unknown_command"
@@ -105,11 +107,16 @@ class CommandRouter:
     def normalize(text: str) -> str:
         return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
 
-    def route(self, text: str) -> Intent | SetColor | DescribeHex:
+    def route(self, text: str) -> Intent | SetColor | DescribeHex | ActivateScene:
         phrase = text.lower().strip().rstrip(".!").strip()
         wake = " ".join(self._wake_words)
         if wake:
             phrase = re.sub(r"^" + re.escape(wake) + r"\b[, ]*", "", phrase)
+        if phrase in {"list presets", "list scenes", "list the presets", "list the scenes"}:
+            return Intent.LIST_SCENES
+        scene = re.fullmatch(r"(?:activate|use) (?:the )?(?:(?:preset|scene) )?([a-z -]+?)(?: (?:preset|scene))?", phrase)
+        if scene:
+            return scene_named(scene[1]) or Intent.UNKNOWN
         query = re.fullmatch(
             r"(?:describe |(?:what (?:is|are) the )?saturation and brightness (?:of|for) )(.+)",
             phrase.removesuffix("?"),

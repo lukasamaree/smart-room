@@ -57,6 +57,20 @@ class AssistantCoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await assistant.handle_text("make the lights coral"),
                          "I verified coral on 1 of 2 lights.")
 
+    async def test_builtin_presets(self):
+        assistant = self.make_assistant()
+        listing = await assistant.handle_text("list presets")
+        self.assertIn("Sunset", listing)
+        self.assertNotIn("Custom Mode", listing)
+        assistant.begin_voice_command()
+        self.assertEqual(await assistant.handle_voice_text("activate Sunset"),
+                         "Sunset verified on 2 of 2 lights.")
+        partial = self.make_assistant(right_reachable=False)
+        self.assertEqual(await partial.handle_text("use the dim to warm preset"),
+                         "Dim-to-warm verified on 1 of 2 lights.")
+        self.assertEqual(await assistant.handle_text("activate Sunset and Ocean"),
+                         "I didn't understand that command.")
+
     async def test_describe_hex(self) -> None:
         assistant = self.make_assistant()
         for literal, expected in [

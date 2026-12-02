@@ -1,5 +1,10 @@
 # Development progress
 
+Built-in WiZ presets are available through voice and text. Live capability discovery
+returned 38 shared modes for the two bedroom bulbs. Automated tests cover listing,
+activation, offline bulbs, unsupported names and incorrect scene read-back. Physical
+playback is ready for a user-selected preset.
+
 Spoken and typed hex commands can now specify saturation and dimmer percentages together.
 The existing group controller verifies the resulting RGB and dimmer settings.
 

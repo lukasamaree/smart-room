@@ -6,6 +6,7 @@ import asyncio
 from typing import Any
 
 from .base import DeviceError
+from backend.commands.scenes import BUILT_INS
 
 
 class WizLightDevice:
@@ -84,3 +85,19 @@ class WizLightDevice:
                 if value is not None:
                     return bool(value)
         raise DeviceError(f"{self.device_id} returned an invalid power state")
+
+    async def supported_scenes(self) -> set[str]:
+        names = await self._bounded("scene discovery", self._client.getSupportedScenes)
+        return BUILT_INS.keys() & names
+
+    async def activate_scene(self, name: str) -> bool:
+        from pywizlight import PilotBuilder
+
+        if name not in await self.supported_scenes():
+            return False
+        number = BUILT_INS[name]
+        pilot = PilotBuilder(scene=number)
+        await self._bounded("scene request", lambda: self._client.turn_on(pilot))
+        states = await self._bounded("scene query", self._client.updateState)
+        return any(state and state.get_state() and state.get_scene_id() == number
+                   for state in states or ())

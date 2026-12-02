@@ -6,6 +6,7 @@ import asyncio
 from collections.abc import Iterable
 
 from .base import DeviceError, DeviceResult, GroupResult, LightDevice
+from backend.commands.scenes import BUILT_INS
 
 
 class SimulatedLight:
@@ -13,17 +14,31 @@ class SimulatedLight:
         self.device_id = device_id
         self._on = initial_on
         self._rgb = None
+        self._scene = None
         self._brightness = 100
         self.reachable = True
 
     async def set_color(self, rgb, brightness=None):
         await self.set_power(True)
+        self._scene = None
         self._rgb = rgb
         if brightness is not None:
             self._brightness = brightness
 
     async def get_color_settings(self):
         return await self.get_color(), self._brightness
+
+    async def supported_scenes(self) -> set[str]:
+        await self.get_power()
+        return set(BUILT_INS)
+
+    async def activate_scene(self, name: str) -> bool:
+        if name not in await self.supported_scenes():
+            return False
+        await self.set_power(True)
+        self._rgb = None
+        self._scene = name
+        return await self.get_power() and self._scene == name
 
     async def get_color(self):
         return self._rgb if await self.get_power() else None
@@ -71,6 +86,20 @@ class VerifiedLightGroup:
             *(self._set_and_verify(light, on) for light in self._lights)
         )
         return GroupResult(on, tuple(results))
+
+    async def common_scenes(self) -> list[str]:
+        names = await asyncio.gather(*(light.supported_scenes() for light in self._lights))
+        return sorted(set.intersection(*names))
+
+    async def activate_scene(self, name: str) -> tuple[int, int]:
+        async def verified(light):
+            try:
+                return await light.activate_scene(name)
+            except (DeviceError, OSError, TimeoutError):
+                return False
+
+        results = await asyncio.gather(*(verified(light) for light in self._lights))
+        return sum(results), len(results)
 
     async def set_color(self, rgb: tuple[int, int, int], brightness=None) -> tuple[int, int]:
         async def verified(light: LightDevice) -> bool:

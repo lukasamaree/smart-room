@@ -40,6 +40,11 @@ class GroupResult:
 class LightDevice(Protocol):
     device_id: str
 
+    async def supported_scenes(self) -> set[str]: ...
+
+    async def activate_scene(self, name: str) -> bool:
+        """Apply a supported scene and verify it is active."""
+
     async def set_color(self, rgb: tuple[int, int, int], brightness: int | None = None) -> None: ...
 
     async def get_color_settings(self): ...

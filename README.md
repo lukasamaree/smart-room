@@ -42,6 +42,10 @@ Say `Hey Freddie`, wait for `Yes?`, then say `turn on the lights` or `turn off t
 
 ## Try the safe text prototype
 
+Say `list presets` to hear the WiZ built-in scenes common to the configured bulbs.
+Say `activate Sunset` or `use the Ocean preset` to apply one. Freddie checks the
+active scene ID and power on each bulb. A subsequent color command returns to static color.
+
 Ask `describe #A52A2A` or say `describe hex A five two A two A` for HSV saturation
 and brightness to one decimal place. This lookup leaves the lights untouched.
 HSV brightness measures the largest RGB channel as a percentage of 255.

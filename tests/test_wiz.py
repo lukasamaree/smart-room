@@ -34,6 +34,26 @@ class FakeWizClient:
 
 
 class WizLightDeviceTests(unittest.IsolatedAsyncioTestCase):
+    async def test_scene_requires_power_and_matching_readback(self):
+        from unittest.mock import AsyncMock, Mock
+
+        state = Mock()
+        state.get_state.return_value = True
+        state.get_scene_id.return_value = 1
+        client = AsyncMock()
+        client.getSupportedScenes.return_value = ["Sunset", "Custom Mode 1"]
+        client.updateState.return_value = [state]
+        light = WizLightDevice("left", "192.0.2.1", client=client)
+        self.assertEqual(await light.supported_scenes(), {"Sunset"})
+        self.assertFalse(await light.activate_scene("Ocean"))
+        client.turn_on.assert_not_awaited()
+        self.assertFalse(await light.activate_scene("Sunset"))
+        self.assertEqual(client.turn_on.await_args.args[0].pilot_params["sceneId"], 3)
+        state.get_scene_id.return_value = 3
+        self.assertTrue(await light.activate_scene("Sunset"))
+        state.get_state.return_value = False
+        self.assertFalse(await light.activate_scene("Sunset"))
+
     async def test_power_request_and_state_query(self) -> None:
         client = FakeWizClient()
         light = WizLightDevice("left", "192.0.2.1", client=client)
