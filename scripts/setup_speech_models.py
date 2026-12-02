@@ -28,22 +28,6 @@ def main() -> int:
     else:
         print("Wake-word model already present.")
 
-    from sherpa_onnx import text2token
-
-    keyword_tokens = text2token(
-        ["HEY FREDDIE"],
-        tokens=str(kws_dir / "tokens.txt"),
-        tokens_type="bpe",
-        bpe_model=str(kws_dir / "bpe.model"),
-    )
-    if not keyword_tokens:
-        raise RuntimeError("HEY FREDDIE is not supported by the wake-word lexicon")
-    (MODEL_ROOT / "keywords.txt").write_text(
-        " ".join(keyword_tokens[0]) + " :2.0 #0.10 @HEY_FREDDIE\n",
-        encoding="utf-8",
-    )
-    print("Hey Freddie keyword tokens are ready.")
-
     print("Preparing tiny.en transcription model ...")
     from faster_whisper import WhisperModel
 

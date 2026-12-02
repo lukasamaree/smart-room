@@ -7,6 +7,7 @@ from pathlib import Path
 import time
 
 import sounddevice as sd
+from backend.config import Settings
 
 from backend.speech import SherpaWakeWordDetector
 from scripts.test_microphone import find_input_device
@@ -19,14 +20,15 @@ def main() -> int:
     args = parser.parse_args()
 
     model_dir = Path("models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01")
-    detector = SherpaWakeWordDetector(model_dir, Path("models/keywords.txt"))
+    phrase = Settings.from_env().wake_word
+    detector = SherpaWakeWordDetector.for_phrase(model_dir, phrase)
     device_index, device_name = find_input_device(args.device)
     sample_rate = 16_000
     block_size = 1_280  # Sherpa processes multiples of 80 ms efficiently.
     deadline = time.monotonic() + args.seconds
 
     print(f"Input: {device_name}", flush=True)
-    print('Say "Hey Freddie". No light action will be performed.', flush=True)
+    print(f'Say "{phrase.title()}". Listening for detection only.', flush=True)
     with sd.RawInputStream(
         samplerate=sample_rate,
         blocksize=block_size,

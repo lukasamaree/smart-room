@@ -76,7 +76,7 @@ def capture_command(device_index: int | None, timeout: float) -> bytes | None:
 async def run(args: argparse.Namespace) -> None:
     settings = Settings.from_env()
     assistant = make_assistant(settings)
-    detector = SherpaWakeWordDetector(MODEL_DIR, Path("models/keywords.txt"))
+    detector = SherpaWakeWordDetector.for_phrase(MODEL_DIR, settings.wake_word)
     transcriber = FasterWhisperTranscriber()
     speaker = MacOSTextToSpeech(args.voice)
     device_index, device_name = find_input_device(args.device)

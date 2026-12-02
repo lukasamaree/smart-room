@@ -1,0 +1,26 @@
+# Development progress
+
+## December 2, 2026
+
+Recovered 47 tracked files and the project history through `803e1ef` from the separate Desktop checkout. The active workspace had an unborn main branch. Its GitHub remote advertised zero branch heads during recovery.
+
+1. Foundation passes automated tests for routing, simulated devices, state verification and partial failures.
+2. Physical lighting has recorded signed group on/off read-back results for both bulbs. Individual physical trials and an offline-bulb trial still need observations.
+3. The Mac voice prototype accepts a configurable wake phrase. This checkpoint aligns detection and routing with the default Hey Jarvis. All 26 unit tests passed on Python 3.12.7. Both models loaded offline and the detector processed silence. A live spoken trial is pending.
+4. ESP32 capture awaits microphone chipset, header, board label and native sample-format verification. PlatformIO Core 6.2.0 is available.
+
+## Resume on this Mac
+
+The active checkout reuses the original ignored models, private environment file and provisioned Python environment. Keep the original Desktop checkout in place. From the active project root, run:
+
+```sh
+source ~/Desktop/run_pod/smart-room/.venv/bin/activate
+python -m unittest discover -s tests -v
+set -a
+source .env
+set +a
+export SMART_ROOM_WAKE_WORD="hey jarvis"
+python -u -m scripts.run_voice_assistant
+```
+
+Say Hey Jarvis, wait for the prompt, then ask for lights off. Observe both bulbs and the audible result. Repeat for lights on to verify the assistant resumed listening. Record successes, failures and latency before moving on to ESP32 capture. Continuous single-utterance commands still need capture work.

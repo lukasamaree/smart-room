@@ -11,7 +11,7 @@
 - pywizlight 0.6.7
 - sounddevice 0.5.6 with Homebrew PortAudio 19.7.0
 
-The backend passes under Python 3.12. The real WiZ adapter uses the pinned dependency in `requirements.txt`; the simulator and foundation otherwise use the standard library. Future audio dependencies still require compatibility checks before installation. No speech models have been installed.
+The recovered Python 3.12 environment has the WiZ and speech dependencies. Both speech models load locally. See PROGRESS.md for the active workspace setup.
 
 ## Foundation
 

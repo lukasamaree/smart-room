@@ -3,12 +3,30 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
+from tempfile import NamedTemporaryFile
 from typing import Any
 
 import numpy as np
 
 
 class SherpaWakeWordDetector:
+    @classmethod
+    def for_phrase(cls, model_dir: Path, phrase: str):
+        from sherpa_onnx import text2token
+
+        phrase = " ".join(phrase.upper().split())
+        if not re.fullmatch(r"[A-Z]+(?: [A-Z]+)*", phrase):
+            raise ValueError("Wake phrase must contain English words")
+        tokens = text2token([phrase], tokens=str(model_dir / "tokens.txt"),
+                            tokens_type="bpe", bpe_model=str(model_dir / "bpe.model"))
+        if not tokens or not tokens[0]:
+            raise ValueError(f"Cannot encode wake phrase {phrase!r}")
+        with NamedTemporaryFile(mode="w", encoding="utf-8") as keywords:
+            keywords.write(" ".join(tokens[0]) + " :2.0 #0.10 @" + phrase.replace(" ", "_") + "\n")
+            keywords.flush()
+            return cls(model_dir, Path(keywords.name))
+
     def __init__(
         self,
         model_dir: Path,

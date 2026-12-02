@@ -1,6 +1,6 @@
 # Local Smart Room Assistant
 
-This directory contains an isolated, local-first smart-room project. It does not modify or depend on the existing RunPod mobile application in the parent directory.
+The current milestone covers bedroom lighting power and verified audible confirmation through the Mac. See [PROGRESS.md](PROGRESS.md) for the recovered workspace and manual acceptance test.
 
 ## Current status
 
@@ -13,7 +13,7 @@ The local voice-to-light path is implemented on macOS:
 - standard-library automated tests;
 - configuration and hardware/setup documentation.
 - local WiZ discovery plus a real WiZ adapter with bounded retries, timeouts, and read-back verification.
-- local `Hey Freddie` wake-word detection with Sherpa-ONNX;
+- configurable local wake-word detection with Sherpa-ONNX (default `Hey Jarvis`);
 - local in-memory English transcription with faster-whisper `tiny.en`;
 - macOS on-device spoken responses and a short, silence-bounded command window.
 
@@ -28,16 +28,17 @@ Install the pinned dependencies and approved local models once:
 .venv/bin/python -m scripts.setup_speech_models
 ```
 
-Set the Mac microphone input volume high enough to hear normal speech (the initial live test found 44%). Then load the private WiZ configuration and start Freddie:
+From the repository root, load the private WiZ configuration and start the assistant with the provisioned Python environment (see PROGRESS.md for this Mac):
 
 ```bash
 set -a
 source .env
 set +a
-.venv/bin/python -u -m scripts.run_voice_assistant
+export SMART_ROOM_WAKE_WORD="hey jarvis"
+python -u -m scripts.run_voice_assistant
 ```
 
-Say `Hey Freddie`, wait for `Yes?`, then say `turn on the lights` or `turn off the lights`. Press `Ctrl+C` to stop. Audio is processed in memory and discarded. An unclear or unsupported transcript performs no physical action.
+Say `Hey Jarvis`, wait for `Yes?`, then say `turn on the lights` or `turn off the lights`. Press `Ctrl+C` to stop. Audio is processed in memory and discarded.
 
 ## Try the safe text prototype
 
