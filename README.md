@@ -46,6 +46,8 @@ After the wake prompt, say `set the lights to light sky blue` or `make the light
 The local lookup table uses the 148 [CSS named colors](https://www.w3.org/TR/css-color-4/#named-colors).
 The text interface also accepts six-digit RGB hex such as `set the lights to #2060ff`.
 Color commands turn the lights on. Black turns them off. The physical shade depends on the LEDs.
+Brown uses a room-light preset (`#582000`) with lower red and no blue. For literal RGB,
+say `set the lights to hex A five two A two A` or enter `set the lights to #A52A2A`.
 
 Use the provisioned Python 3.12 environment:
 

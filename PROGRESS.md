@@ -1,5 +1,11 @@
 # Development progress
 
+## Brown preset
+
+Both bulbs reported CSS brown (165, 42, 42) at full brightness when the room looked pink.
+The spoken name now selects a lower-output warm RGB mix. Literal hex requests, including
+six digits spoken after "hex", bypass the preset. Visual calibration needs user feedback.
+
 ## Background music
 
 Wake detection and transcription now limit gain at loud peaks. Command capture uses recent pre-wake sound levels and keeps the first block after the prompt. Synthetic level tests cover beats and peak preservation. Live recognition and false triggers with music still need room testing.

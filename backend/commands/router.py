@@ -17,6 +17,10 @@ class SetColor:
 
 COLORS = json.loads(Path(__file__).with_name("css_colors.json").read_text())
 
+# Room-light tuning applies only to named colors, never literal RGB requests.
+ROOM_COLORS = {"brown": "582000"}
+HEX_WORDS = dict(zip("zero one two three four five six seven eight nine".split(), "0123456789"))
+
 
 class Intent(str, Enum):
     LIGHTS_ON = "lights_on"
@@ -52,11 +56,17 @@ class CommandRouter:
             phrase = re.sub(r"^" + re.escape(wake) + r"\b[, ]*", "", phrase)
         match = re.fullmatch(
             r"(?:please )?(?:set|make|turn|change) (?:the |my |both )?"
-            r"(?:bedroom )?lights? (?:to )?([a-z ]+|#[0-9a-f]{6})", phrase
+            r"(?:bedroom )?lights? (?:to )?([a-z ]+|#[0-9a-f]{6}|hex [a-z0-9 ,]+)", phrase
         )
         if match:
             name = match[1].strip()
-            hex_value = name[1:] if name.startswith("#") else COLORS.get(name.replace(" ", ""))
+            if name.startswith("hex "):
+                digits = "".join(HEX_WORDS.get(word, word) for word in name[4:].replace(",", " ").split())
+                if not re.fullmatch("[0-9a-f]{6}", digits):
+                    return Intent.UNKNOWN
+                name = "#" + digits
+            key = name.replace(" ", "")
+            hex_value = name[1:] if name.startswith("#") else ROOM_COLORS.get(key, COLORS.get(key))
             if hex_value:
                 if hex_value == "000000":
                     return Intent.LIGHTS_OFF
